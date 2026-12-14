@@ -59,7 +59,7 @@ function calendarClock() {
     const { dawn, dusk, dayTimePercent: time } = keeper;
     if ( ![dawn, dusk, time].every(Number.isFinite) || !(dusk > dawn) ) return null;
     return { time, sunrise: dawn, sunset: dusk };
-  } catch ( err ) {
+  } catch {
     return null;
   }
 }

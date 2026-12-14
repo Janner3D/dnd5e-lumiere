@@ -13,7 +13,7 @@
  * (hook `dnd5e-combat.etherealView`, réponse false) quand cette vue est activée.
  */
 
-import { ETHEREAL_PLANE_HOOK, ETHEREAL_VIEW_HOOK, etherealSwitchedOff } from "../adapter/engine.mjs";
+import { ETHEREAL_PLANE_HOOK, ETHEREAL_VIEW_HOOK, THEATER_HOOK, etherealSwitchedOff, isEthereal } from "../adapter/engine.mjs";
 import { ETHEREAL_DEFAULTS, clamp01, haloSize, rgbOf } from "../core/ethereal.mjs";
 import { setting } from "../settings.mjs";
 
@@ -60,8 +60,6 @@ let tickerAdded = false;
 /** token → { halo, copy } */
 const drawn = new Map();
 
-const isEthereal = token => token?.document?.actor?.statuses?.has?.("ethereal") === true;
-
 /** Les tokens d'où ce client regarde : ceux qu'il contrôle, sinon (joueur) ceux qu'il possède. */
 function viewers() {
   const controlled = canvas.tokens?.controlled ?? [];
@@ -80,13 +78,21 @@ export function registerEtherealView() {
   Hooks.on("controlToken", () => refresh());
   for ( const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"] ) {
     // Au tour suivant : l'acteur synthétique d'un token non lié n'a ses nouveaux statuts qu'après le hook.
-    Hooks.on(hook, effect => { if ( effect?.statuses?.has?.("ethereal") ) setTimeout(refresh, 0); });
+    Hooks.on(hook, (effect, changes) => {
+      if ( effect?.statuses?.has?.("ethereal") || (hook === "updateActiveEffect" && changes?.statuses !== undefined) ) setTimeout(refresh, 0);
+    });
   }
   Hooks.on("destroyToken", token => dropToken(token));
   // L'interrupteur du plan Éthéré du moteur basculé.
   Hooks.on(ETHEREAL_PLANE_HOOK, () => refresh());
+  Hooks.on(THEATER_HOOK, () => refresh());
   // Le moteur de combat cède sa vue grise à celle-ci (couplage facultatif : sans le moteur, ce hook n'est jamais appelé).
-  Hooks.on(ETHEREAL_VIEW_HOOK, () => ((setting("etherealView") !== false) ? false : undefined));
+  Hooks.on(ETHEREAL_VIEW_HOOK, ({ active: requested }={}) => {
+    if ( requested === false ) { detach(); return; }
+    if ( !etherealViewActive() || !canvas.environment ) return;
+    refresh();
+    return false;
+  });
 }
 
 /** Un réglage, une scène, un état ou un token contrôlé a changé. */

@@ -19,3 +19,32 @@ describe("plan Éthéré : la vue depuis l'Éthéré", () => {
     expect(clamp01("x", 0.5)).toBe(0.5);
   });
 });
+
+it("yields the grayscale view to Core unless Lumière can render and detaches in theater mode", { timeout: 20000 }, async () => {
+  const handlers = new Map();
+  const viewer = { document: { actor: { statuses: new Set(["ethereal"]) } }, isOwner: true };
+  let theater = false;
+  const api = { active: true, theater: { active: () => theater }, ethereal: { enabled: () => true, is: () => true } };
+  const keys = ["game", "canvas", "Hooks", "PIXI"];
+  const saved = keys.map(k => globalThis[k]);
+  try {
+    globalThis.game = { user: { isGM: false }, settings: { get: () => true }, modules: new Map([["dnd5e-combat", { active: true, api }]]) };
+    globalThis.canvas = { ready: true, tokens: { controlled: [viewer] }, app: { renderer: {}, ticker: { add() {}, remove() {} } } };
+    globalThis.PIXI = { Filter: class { uniforms = {}; } };
+    globalThis.Hooks = { on: (k, fn) => handlers.set(k, fn) };
+    const { registerEtherealView } = await import("../module/scripts/canvas/ethereal-view.mjs");
+    registerEtherealView();
+    const claim = handlers.get("dnd5e-combat.etherealView");
+    expect(claim({ active: true })).toBeUndefined();
+    canvas.environment = {};
+    expect(claim({ active: true })).toBe(false);
+    expect(canvas.environment.filters).toHaveLength(1);
+    theater = true;
+    handlers.get("dnd5e-combat.theater")(true);
+    expect(canvas.environment.filters).toBeNull();
+    expect(claim({ active: true })).toBeUndefined();
+    handlers.get("canvasTearDown")();
+  } finally {
+    keys.forEach((k, i) => { if ( saved[i] === undefined ) delete globalThis[k]; else globalThis[k] = saved[i]; });
+  }
+});

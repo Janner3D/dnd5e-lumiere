@@ -1,5 +1,6 @@
 {
   "DND5E_LUMIERE": {
+    "LegacyRequired": "Ombre e atmosfera richiede le regole Legacy e DAS Legacy Core 0.305.0 o successivo attivo.",
     "Settings": {
       "contactShadow": {
         "Name": "Ombra di contatto",

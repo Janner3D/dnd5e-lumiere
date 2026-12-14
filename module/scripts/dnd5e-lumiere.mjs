@@ -9,7 +9,7 @@
  * (échelle, transparence).
  */
 
-import { touchesEngineFlags } from "./adapter/engine.mjs";
+import { legacyWorld, touchesEngineFlags } from "./adapter/engine.mjs";
 import { onTokenMoved, registerCarriedSounds, removeTokenSound, syncAllSoundsSoon } from "./canvas/carried-sounds.mjs";
 import { refreshAllCastShadows, removeCastShadows, syncCastShadows } from "./canvas/cast-shadows.mjs";
 import { removeContactShadow, syncContactShadow } from "./canvas/contact-shadow.mjs";
@@ -58,19 +58,23 @@ function refreshSun() {
 const refreshSunSoon = foundry.utils.debounce(refreshSun, 100);
 
 Hooks.once("init", () => {
+  registerSoundBehavior();
   registerSettings(refreshAll);
+  registerTransitionSettings();
+});
+
+Hooks.once("setup", () => {
+  if ( !legacyWorld() ) return;
   registerLightConfig();
   registerSceneConfig();
   registerDarkvisionBlur();
   registerEtherealView();
-  registerSoundBehavior();
   registerSoundConfig();
   registerFacing(token => syncPerspective(token));
   registerFacingConfig();
   registerCarriedSounds();
   // Dead, defeated, prone or unconscious: shadows go, and come back when the status does.
   registerFallen(token => syncToken(token));
-  registerTransitionSettings();
   registerSettingsWindow();
   game.modules.get(MODULE_ID).api = { transitions: transitionsApi };
 
@@ -133,6 +137,10 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   // La scène est dessinée avant `ready` ; Simple Timekeeping ne crée son instance (aube, crépuscule) qu'à son propre
   // `ready`, peut-être après le nôtre : le soleil est recalculé juste après.
+  if ( !legacyWorld(true) ) {
+    if ( game.user.isGM ) ui.notifications.warn(game.i18n.localize("DND5E_LUMIERE.LegacyRequired"));
+    return;
+  }
   refreshSunSoon();
   console.log(`${MODULE_ID} | ready`);
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grantsDarkvision, isDaylight, maskScale, screenToMaskMatrix } from "../module/scripts/core/darkvision.mjs";
+import { darkvisionViewers, grantsDarkvision, isDaylight, maskScale, screenToMaskMatrix } from "../module/scripts/core/darkvision.mjs";
 
 const apply = (m, x, y) => [m[0] * x + m[3] * y + m[6], m[1] * x + m[4] * y + m[7]];
 
@@ -48,5 +48,21 @@ describe("plein jour", () => {
   it("lumière globale faible ou éteinte : jamais", () => {
     expect(isDaylight({ ...global, bright: 0 }, 0.2)).toBe(false);
     expect(isDaylight({ ...global, active: false }, 0.2)).toBe(false);
+  });
+});
+
+describe("2014 darkvision mask", () => {
+  const token = { hasSight: true, sightRange: 1200, document: { sight: { visionMode: "darkvision", range: 60 } } };
+  const source = { active: true, object: token };
+  it("counts each active viewer once and never substitutes inactive or preview sources", () => {
+    expect(darkvisionViewers([source, source])).toEqual([token]);
+    expect(darkvisionViewers([{ ...source, active: false }, { ...source, isPreview: true }, { active: true }])).toEqual([]);
+  });
+  it("skips disabled, non-darkvision and invalid radii without altering vision", () => {
+    const objects = [{ ...token, hasSight: false }, { ...token, sightRange: Infinity },
+      { ...token, document: { sight: { visionMode: "basic", range: 60 } } }];
+    expect(darkvisionViewers(objects.map(object => ({ active: true, object })))).toEqual([]);
+    expect(grantsDarkvision({ visionMode: "darkvision", range: Infinity, hasSight: true })).toBe(false);
+    expect(token.document.sight.range).toBe(60);
   });
 });

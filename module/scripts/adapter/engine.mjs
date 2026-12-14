@@ -1,13 +1,24 @@
 /**
- * The only file that knows DAS · Core (`dnd5e-combat`): its public API, its hooks and its flags. Every other file asks here
+ * The only file that knows DAS Legacy · Core (`dnd5e-combat`): its public API, its hooks and its flags. Every other file asks here
  * (`tests/das-tests.json`, rule `names`, keeps it so). The engine is a required dependency since 2026-11-05, but every read
  * stays careful: a missing or failing engine falls back to this module's own reading, never to an error.
  *
- * No hook router: the two engine hooks are only named here, each file still listens to them itself (decision of 2026-12-07,
+ * No hook router: the engine hooks are only named here, each file still listens to them itself (decision of 2026-12-07,
  * `prive/AUDIT_STRUCTURE_2026-12-07.md` §3.1).
  */
 
 const ENGINE_ID = "dnd5e-combat";
+
+/** Same package ID as upstream. At init the Core API may still be booting. */
+export function legacyWorld(ready=false) {
+  const core = game.modules.get(ENGINE_ID);
+  return !!core?.active && (core.url === "https://github.com/Janner3D/dnd5e-combat" || !!core.title?.startsWith("DAS Legacy"))
+    && !!core.version && !foundry.utils.isNewerVersion("0.305.0", core.version)
+    && game.system?.id === "dnd5e" && game.settings.get("dnd5e", "rulesVersion") === "legacy"
+    && !game.modules.get("midi-qol")?.active && (!ready || core.api?.active === true);
+}
+
+export const THEATER_HOOK = "dnd5e-combat.theater";
 
 /** The engine switched the Ethereal Plane on or off (its GM switch). */
 export const ETHEREAL_PLANE_HOOK = "dnd5e-combat.etherealPlane";
@@ -31,8 +42,22 @@ export function engineDaylight() {
 /** Has the engine switched the Ethereal Plane off (its GM switch)? Without the engine, false: the status alone decides. */
 export function etherealSwitchedOff() {
   const mod = game.modules.get(ENGINE_ID);
-  try { return !!(mod?.active && (mod.api?.ethereal?.enabled?.() === false)); }
+  try { return !!(mod?.active && mod.api?.active !== false
+    && (mod.api?.theater?.active?.() === true || mod.api?.ethereal?.enabled?.() === false)); }
   catch { return false; }
+}
+
+/** Core owns plane membership. Bare status data is the fallback when unavailable. */
+export function isEthereal(token) {
+  const doc = token?.document ?? token;
+  const mod = game.modules.get(ENGINE_ID);
+  if ( mod?.active && mod.api?.active ) {
+    try {
+      const plane = mod.api.ethereal?.is?.(doc);
+      if ( typeof plane === "boolean" ) return plane;
+    } catch { /* fall back to the token document */ }
+  }
+  return doc?.actor?.statuses?.has?.("ethereal") === true;
 }
 
 /** The engine's `api.settings.registerWindow` (the DAS settings window), or null when it does not offer it. */

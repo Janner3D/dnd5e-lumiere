@@ -1,5 +1,6 @@
 {
   "DND5E_LUMIERE": {
+    "LegacyRequired": "需要 Legacy 规则和已启用的 DAS Legacy Core 0.305.0 或更高版本。",
     "Settings": {
       "contactShadow": {
         "Name": "接触阴影",

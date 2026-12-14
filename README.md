@@ -1,12 +1,12 @@
-# DAS · Shadows & Ambience (`dnd5e-lumiere`)
+# DAS Legacy · Shadows & Ambience (`dnd5e-lumiere`)
 
-[![Tests](https://github.com/Darshyne/dnd5e-lumiere/actions/workflows/tests.yml/badge.svg)](https://github.com/Darshyne/dnd5e-lumiere/actions/workflows/tests.yml)
+[![Tests](https://github.com/Janner3D/dnd5e-lumiere/actions/workflows/tests.yml/badge.svg?branch=codex%2F2014-rules)](https://github.com/Janner3D/dnd5e-lumiere/actions/workflows/tests.yml)
 
 **[Website](https://darshyne.github.io)** · **[Discord](https://discord.gg/PDSq8dYdTP)** (questions, bugs, ideas)
 
 > **Beta.** Darshyne's Automation Suite is still in beta: not every spell and feature is covered yet, and things may change
 > between versions. If something doesn't behave as it should, tell us on [Discord](https://discord.gg/PDSq8dYdTP) or
-> [open an issue](https://github.com/Darshyne/dnd5e-lumiere/issues).
+> [open an issue](https://github.com/Janner3D/dnd5e-lumiere/issues).
 
 Part of **Darshyne's Automation Suite (DAS)**. Token visual effects for **Foundry VTT V14** and **dnd5e 6.x**:
 
@@ -25,7 +25,7 @@ Part of **Darshyne's Automation Suite (DAS)**. Token visual effects for **Foundr
 **Purely visual and local**: nothing is ever written to a token or actor during play, each client computes its own
 rendering (the only writes are the GM's settings, such as a token's carried sound).
 There are no vision or light rules here: those belong to the
-[`dnd5e-combat`](https://github.com/Darshyne/dnd5e-combat) engine (DAS · Core), which is **required** (0.241.0 or
+[`dnd5e-combat`](https://github.com/Janner3D/dnd5e-combat) engine (DAS Legacy · Core), which is **required** (0.305.0 or
 later): its settings window holds this module's settings, sorted by category, and "is it daylight" is read from its API.
 Incompatible with Token Elevation Shadows,
 Sprite Shadows and Flying Tokens; compatible with Token Magic FX.
@@ -40,7 +40,7 @@ region behavior **Ambient sound (DAS)**: full volume inside, fading beyond its e
   combat is started on its scene). Without a combat sound, the idle sound goes on.
 - Each player hears it from their own token, like Foundry's ambient sounds, on the **Ambience** volume channel. Behind
   a wall the sound is muffled, or cut off if *Stopped by walls* is ticked.
-- A creature falls silent while hidden by the GM, dead, hidden by Stealth (DAS · Core), or on the Ethereal Plane
+- A creature falls silent while hidden by the GM, dead, hidden by Stealth (DAS Legacy · Core), or on the Ethereal Plane
   (unless you listen from the Ethereal Plane too).
 - Several creatures with the same sound file play it once, at the volume of the nearest one.
 - After installing or updating to this version, **relaunch the world** once: Foundry only registers a new region
@@ -58,7 +58,7 @@ account).
   the start of a step and at each bend of a path, with a short animated half-turn.
 - A teleport (Misty Step) faces the direction of travel; a forced move (shove) keeps the facing.
 - A flipping token keeps its art upright, like Foundry's *Lock artwork rotation*; its saved rotation still drives
-  vision. A ceiling walker (DAS · Core) is upside down and still faces its way.
+  vision. A ceiling walker (DAS Legacy · Core) is upside down and still faces its way.
 - Nothing is written: after a reload, a token shows its art as drawn until its next step.
 
 ## Scene transitions
@@ -104,30 +104,23 @@ one settles from above the screen; going down, the reverse. Experimental.
 
 ## Reporting a bug
 
-DAS · Core has a built-in bug report. Right after the problem, before reloading: *Game Settings* tab → **DAS Settings** →
+DAS Legacy · Core has a built-in bug report. Right after the problem, before reloading: *Game Settings* tab → **DAS Settings** →
 *General* → **DAS bug report** → *Open the report* (or right-click a token → **Bug report…**). It gathers your Foundry,
 dnd5e and DAS versions, your active modules, the errors DAS recorded (on the active GM, the players' too) and the engine's
 latest actions. Player names become roles and the world name is hidden; nothing leaves your computer until you click.
 
-Then [open a bug report](https://github.com/Darshyne/dnd5e-lumiere/issues/new?template=bug-report.yml): say what happens, what you
+Then [open a bug report](https://github.com/Janner3D/dnd5e-lumiere/issues/new?template=bug-report.yml): say what happens, what you
 expected and how to make it happen again, and paste the report (**Copy** in its window). The window's **Open on GitHub**
 button also opens a new issue with the report already in it. Never paste text from a book: this tracker is public.
 
 Questions are welcome on [Discord](https://discord.gg/PDSq8dYdTP); a bug reported there is copied here, so GitHub stays the
 one list to follow.
 
-## Installation
+## Legacy 2014 development build
 
-In Foundry (or on The Forge), *Install Module* → paste the manifest URL:
+This fork adapts [Darshyne’s original module](https://github.com/Darshyne/dnd5e-lumiere). For 0.18.0 use the module directory from the codex/2014-rules branch, Foundry 14, dnd5e 6.x with Legacy rules and active DAS Legacy Core 0.305.0 or later. Disable Midi-QOL. This fork shares the upstream module ID, so install only one edition.
 
-```
-https://github.com/Darshyne/dnd5e-lumiere/releases/latest/download/module.json
-```
-
-It requires **DAS · Core** (`dnd5e-combat`), which Foundry offers to install along with it.
-
-From source: the Foundry module is the `module/` subfolder, to copy or link into `Data/modules/dnd5e-lumiere`.
-Tests: `npm install && npm test`.
+Core determines illumination, hiding and plane membership. Shadows & Ambience renders client effects without changing sight ranges or granting vision. Darkvision filters use active viewers and ignore preview lights. The Ethereal effect yields to Core when the renderer is unavailable. A GM receives a warning for incompatible worlds.
 
 ## Translations
 
@@ -143,3 +136,13 @@ This work includes material from the System Reference Document 5.2 ("SRD 5.2") b
 available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0
 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. This module is not
 affiliated with, nor endorsed by, Wizards of the Coast.
+
+## Cross-module regression tests
+
+[View GitHub Actions runs](https://github.com/Janner3D/dnd5e-lumiere/actions/workflows/tests.yml?query=branch%3Acodex%2F2014-rules)
+
+Every push to `codex/2014-rules` and every pull request using this workflow runs the Core, Combat UI, Loot & Trade and Shadows & Ambience suites on Ubuntu with Node 22. The triggering repository uses the event commit (the proposed merge for a pull request). The other three repositories use their latest `codex/2014-rules` commits. Check the run summary for the four exact revisions.
+
+To repeat the checks manually, select **Tests** in GitHub Actions, choose **Run workflow** and select **codex/2014-rules**. From GitHub CLI use `gh workflow run tests.yml --repo Janner3D/dnd5e-lumiere --ref codex/2014-rules`.
+
+The runner installs locked dependencies, runs Vitest and ESLint in each repository, checks Core's generated reference and tests the companion contracts against that checkout. Release testing still needs an isolated Foundry installation for multiplayer, licensed content and the installed dnd5e stylesheet. This workflow has read-only repository access and does not publish releases.

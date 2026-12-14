@@ -1,5 +1,6 @@
 {
   "DND5E_LUMIERE": {
+    "LegacyRequired": "Sombras e ambiente requer as regras Legacy e o DAS Legacy Core 0.305.0 ou posterior ativo.",
     "Settings": {
       "contactShadow": {
         "Name": "Sombra de contato",

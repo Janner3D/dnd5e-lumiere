@@ -1,20 +1,20 @@
 {
   "id": "dnd5e-lumiere",
-  "title": "DAS · Shadows & Ambience",
-  "description": "Token shadows (contact, cast by lights and by the sun), bobbing for flying creatures, elevation perspective, blur beyond Darkvision, a view from the Ethereal Plane, side-view tokens flipped by their movement. Purely visual, computed on each client. Custom scene transitions (ink), a world-wide transition and JSON import of transition presets.",
-  "version": "0.17.0",
+  "title": "DAS Legacy · Shadows & Ambience (2014)",
+  "description": "Visual effects for 2014 Legacy rules with DAS Legacy Core 0.305.0 or later. Token shadows (contact, cast by lights and by the sun), bobbing for flying creatures, elevation perspective, blur beyond Darkvision, a view from the Ethereal Plane, side-view tokens flipped by their movement. Purely visual, computed on each client. Custom scene transitions (ink), a world-wide transition and JSON import of transition presets.",
+  "version": "0.18.0",
   "authors": [
     {
       "name": "Darshyne"
     }
   ],
-  "url": "https://github.com/Darshyne/dnd5e-lumiere",
-  "license": "https://github.com/Darshyne/dnd5e-lumiere/blob/main/LICENSE",
-  "manifest": "https://github.com/Darshyne/dnd5e-lumiere/releases/latest/download/module.json",
-  "download": "https://github.com/Darshyne/dnd5e-lumiere/releases/latest/download/module.zip",
+  "url": "https://github.com/Janner3D/dnd5e-lumiere",
+  "license": "https://github.com/Janner3D/dnd5e-lumiere/blob/codex/2014-rules/LICENSE",
+  "manifest": "https://github.com/Janner3D/dnd5e-lumiere/releases/latest/download/module.json",
+  "download": "https://github.com/Janner3D/dnd5e-lumiere/releases/latest/download/module.zip",
   "compatibility": {
     "minimum": "14",
-    "verified": "14.371"
+    "verified": "14.370"
   },
   "relationships": {
     "systems": [
@@ -30,9 +30,9 @@
       {
         "id": "dnd5e-combat",
         "type": "module",
-        "manifest": "https://github.com/Darshyne/dnd5e-combat/releases/latest/download/module.json",
+        "manifest": "https://github.com/Janner3D/dnd5e-combat/releases/latest/download/module.json",
         "compatibility": {
-          "minimum": "0.241.0"
+          "minimum": "0.305.0"
         }
       }
     ],

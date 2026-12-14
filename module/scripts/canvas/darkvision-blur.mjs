@@ -18,7 +18,7 @@
  */
 
 import { engineDaylight } from "../adapter/engine.mjs";
-import { grantsDarkvision, isDaylight, maskScale, screenToMaskMatrix } from "../core/darkvision.mjs";
+import { darkvisionViewers, isDaylight, maskScale, screenToMaskMatrix } from "../core/darkvision.mjs";
 import { setting } from "../settings.mjs";
 
 // `highp` obligatoire : le vertex par défaut des filtres PIXI déclare `inputSize` / `outputFrame` en highp, et
@@ -65,11 +65,11 @@ void main() {
 let filter = null;
 let maskTexture = null;
 let dirty = true;
-let tickerAdded = false;
+let ticker = null;
 
 export function registerDarkvisionBlur() {
   Hooks.on("canvasReady", () => markDirty());
-  Hooks.on("canvasTearDown", () => detach());
+  Hooks.on("canvasTearDown", tearDown);
   Hooks.on("lightingRefresh", () => markDirty());
   Hooks.on("sightRefresh", () => markDirty());
   Hooks.on("controlToken", () => markDirty());
@@ -84,9 +84,10 @@ export function registerDarkvisionBlur() {
 /** Réglage modifié, ou état du monde changé. */
 export function markDirty() {
   dirty = true;
-  if ( tickerAdded || !canvas.app ) return;
-  canvas.app.ticker.add(tick);
-  tickerAdded = true;
+  if ( !canvas.app || (ticker === canvas.app.ticker) ) return;
+  ticker?.remove(tick);
+  ticker = canvas.app.ticker;
+  ticker.add(tick);
 }
 
 function tick() {
@@ -98,21 +99,18 @@ function tick() {
   if ( filter?.enabled ) updateMatrix();
 }
 
-/** Les tokens d'où ce client regarde : ceux qu'il contrôle, sinon (joueur) ceux qu'il possède et qui voient. */
-function viewers() {
-  const controlled = canvas.tokens.controlled.filter(t => t.hasSight);
-  if ( controlled.length || game.user.isGM ) return controlled;
-  return canvas.tokens.placeables.filter(t => t.isOwner && t.hasSight);
-}
-
 function isViewer(token) {
   return token.controlled || (!game.user.isGM && token.isOwner);
 }
 
-function darkvisionViewers() {
-  return viewers().filter(t => grantsDarkvision({
-    visionMode: t.document.sight.visionMode, range: t.document.sight.range, hasSight: t.hasSight
-  }));
+function tearDown() {
+  ticker?.remove(tick);
+  ticker = null;
+  detach();
+  filter?.destroy();
+  filter = null;
+  maskTexture?.destroy(true);
+  maskTexture = null;
 }
 
 /**
@@ -134,7 +132,7 @@ function daylight() {
 }
 
 function rebuild() {
-  const lookers = setting("darkvisionBlur") ? darkvisionViewers() : [];
+  const lookers = setting("darkvisionBlur") ? darkvisionViewers(canvas.effects.visionSources) : [];
   if ( !lookers.length || daylight() || !(setting("darkvisionBlurStrength") > 0) ) return detach();
   renderMask(lookers);
   attach();
@@ -161,7 +159,7 @@ function renderMask(lookers) {
   }
   const { GlobalLightSource } = foundry.canvas.sources;
   for ( const source of canvas.effects.lightSources ) {
-    if ( (source instanceof GlobalLightSource) || !source.active || !source.shape ) continue;
+    if ( (source instanceof GlobalLightSource) || !source.active || source.isPreview || !source.shape ) continue;
     const bright = source.data.bright;
     if ( !(bright > 0) ) continue;
     const zone = source.shape.intersectCircle(new PIXI.Circle(source.data.x, source.data.y, bright));
@@ -171,7 +169,7 @@ function renderMask(lookers) {
 
   const container = new PIXI.Container();
   container.addChild(g);
-  container.scale.set(s);
+  container.scale.set(w / width, h / height);
   // Bords fondus : une demi-case de transition entre net et flou.
   const feather = new PIXI.BlurFilter(Math.max(1, canvas.dimensions.size * 0.5 * s), 2);
   container.filters = [feather];

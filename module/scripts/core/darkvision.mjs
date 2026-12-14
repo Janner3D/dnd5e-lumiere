@@ -2,7 +2,7 @@
  * Vision dans le noir : flou au-delà de la portée (décision de l'utilisateur, 2026-09-26 — « gris net et
  * flou au-delà »). Calcul pur.
  *
- * Règle 2024 : à portée, la lumière faible est vue comme vive et les ténèbres comme de la lumière faible,
+ * Règle 2014 : à portée, la lumière faible est vue comme vive et les ténèbres comme de la lumière faible,
  * en nuances de gris — le mode de vision « darkvision » du cœur le rend déjà. Au-delà de la portée, la
  * lumière faible reste de la lumière faible (visibilité réduite) : c'est elle qu'on floute. Ce qui reste
  * net : le disque de vision dans le noir de chaque token d'où l'on regarde, et les zones de lumière vive.
@@ -51,7 +51,21 @@ export function screenToMaskMatrix({ a, b, c, d, tx, ty }, width, height) {
  * @param {{visionMode: string, range: number, hasSight: boolean}} sight
  */
 export function grantsDarkvision({ visionMode, range, hasSight }) {
-  return Boolean(hasSight) && (visionMode === "darkvision") && (range > 0);
+  return Boolean(hasSight) && (visionMode === "darkvision") && Number.isFinite(range) && (range > 0);
+}
+
+/** Only active sources can sharpen the view. Ownership alone is insufficient. */
+export function darkvisionViewers(sources) {
+  const viewers = new Set();
+  for ( const source of sources ) {
+    const token = source.object;
+    const sight = token?.document?.sight;
+    if ( !source.active || source.isPreview || !sight || !grantsDarkvision({
+      visionMode: sight.visionMode, range: sight.range, hasSight: token.hasSight
+    }) ) continue;
+    if ( Number.isFinite(token.sightRange) && (token.sightRange > 0) ) viewers.add(token);
+  }
+  return [...viewers];
 }
 
 /**

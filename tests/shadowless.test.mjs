@@ -10,8 +10,10 @@ describe("castsNoShadow", () => {
     expect(castsNoShadow(npc({ value: "humanoid" }), true)).toBe(true);
   });
 
-  it("un piège du DMG (type personnalisé « Trap ») n'a pas d'ombre", () => {
-    expect(castsNoShadow(npc({ value: "custom", custom: "Trap" }))).toBe(true);
+  it("un piège de type personnalisé n'a pas d'ombre", () => {
+    for ( const label of ["Trap", "Piège", "Armadilha", "Trappola", "陷阱"] ) {
+      expect(castsNoShadow(npc({ value: "custom", custom: label }))).toBe(true);
+    }
     expect(castsNoShadow(npc({ value: "custom", custom: " piège " }))).toBe(true);
   });
 
@@ -44,6 +46,8 @@ describe("isFallen", () => {
 
   it("prone and unconscious count only in the default mode", () => {
     expect(isFallen({ statuses: st("prone") })).toBe(true);
+    expect(isFallen({ statuses: ["sleeping"] })).toBe(true);
+    expect(isFallen({ statuses: ["sleeping"] }, FALLEN_MODES.defeated)).toBe(false);
     expect(isFallen({ statuses: ["unconscious", "incapacitated"] }, FALLEN_MODES.down)).toBe(true);
     expect(isFallen({ statuses: st("prone") }, FALLEN_MODES.defeated)).toBe(false);
     expect(isFallen({ statuses: st("unconscious") }, FALLEN_MODES.defeated)).toBe(false);

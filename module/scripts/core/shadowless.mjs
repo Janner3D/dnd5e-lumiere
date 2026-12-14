@@ -2,14 +2,14 @@
  * Tokens that cast no shadow: they are not creatures standing on the map.
  * - a combat engine object (placed trap, loot, object on the ground) — told by the caller, which reads the engine's
  *   generic flag through adapter/engine.mjs (`isEngineObject`);
- * - an actor whose creature type is "Trap" (DMG 2024 traps: NPCs with the custom type "Trap");
- * - a Group actor that is neither a party nor an encounter: a treasure, a chest (DAS · Loot container contents,
+ * - a trap NPC identified by its localized custom creature type, including legacy imports;
+ * - a Group actor that is neither a party nor an encounter: a treasure, a chest (DAS Legacy · Loot container contents,
  *   converted loot).
  * And, depending on the `fallenShadows` setting, creatures lying on the ground (`isFallen`).
  * Pure computation on the token's data.
  */
 
-const TRAP_TYPE = /^(traps?|pièges?)$/i;
+const TRAP_TYPE = /^(traps?|pièges?|armadilhas?|trappol[ae]|陷阱)$/iu;
 
 /** dnd5e group types (`CONFIG.DND5E.groupTypes`) whose token stands for creatures. */
 const CREATURE_GROUPS = new Set(["party", "encounter"]);
@@ -37,7 +37,7 @@ export const FALLEN_MODES = Object.freeze({
 });
 
 /** Statuses that lay a living creature on the ground. dnd5e's `sleeping` and `unconscious` both carry `unconscious`. */
-const DOWN_STATUSES = ["prone", "unconscious"];
+const DOWN_STATUSES = ["prone", "unconscious", "sleeping"];
 
 /**
  * Does this creature lie on the ground, so that it casts no shadow?

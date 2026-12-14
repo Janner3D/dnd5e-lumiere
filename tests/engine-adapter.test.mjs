@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  ETHEREAL_PLANE_HOOK, ETHEREAL_VIEW_HOOK, engineDaylight, etherealSwitchedOff, isEngineObject, isStealthHidden,
+  legacyWorld, isEthereal, ETHEREAL_PLANE_HOOK, ETHEREAL_VIEW_HOOK, engineDaylight, etherealSwitchedOff, isEngineObject, isStealthHidden,
   settingsWindowRegistrar, touchesEngineFlags
 } from "../module/scripts/adapter/engine.mjs";
 
@@ -73,4 +73,42 @@ describe("adapter/engine.mjs — the only reader of DAS · Core", () => {
     expect(touchesEngineFlags({ flags: { "dnd5e-combat": { object: true } } })).toBe(true);
     expect(touchesEngineFlags({ flags: { "dnd5e-lumiere": {} } })).toBe(false);
   });
+});
+
+it("requires the Legacy fork and rules, checks Core activation only at ready", () => {
+  const core = { active: true, version: "0.305.0", title: "DAS Legacy · Core (2014)" };
+  const midi = { active: false };
+  let rules = "legacy";
+  globalThis.game = { system: { id: "dnd5e" }, settings: { get: () => rules },
+    modules: new Map([["dnd5e-combat", core], ["midi-qol", midi]]) };
+  globalThis.foundry = { utils: { isNewerVersion: (a, b) => a.localeCompare(b, "en", { numeric: true }) > 0 } };
+  expect(legacyWorld()).toBe(true);
+  expect(legacyWorld(true)).toBe(false);
+  core.api = { active: true };
+  expect(legacyWorld(true)).toBe(true);
+  core.version = "0.304.0";
+  expect(legacyWorld()).toBe(false);
+  core.version = "0.306.0";
+  rules = "modern";
+  expect(legacyWorld()).toBe(false);
+  rules = "legacy";
+  midi.active = true;
+  expect(legacyWorld()).toBe(false);
+  midi.active = false;
+  core.title = "DAS · Core";
+  expect(legacyWorld()).toBe(false);
+  core.url = "https://github.com/Janner3D/dnd5e-combat";
+  expect(legacyWorld()).toBe(true);
+});
+
+it("takes plane membership from active Core, with a status fallback", () => {
+  const token = { document: { actor: { statuses: new Set(["ethereal"]) } } };
+  const api = { active: true, ethereal: { is: () => false }, theater: { active: () => true } };
+  withEngine({ active: true, api });
+  expect(isEthereal(token)).toBe(false);
+  expect(etherealSwitchedOff()).toBe(true);
+  api.ethereal.is = () => { throw new Error("unavailable"); };
+  expect(isEthereal(token)).toBe(true);
+  withEngine(undefined);
+  expect(isEthereal(token)).toBe(true);
 });

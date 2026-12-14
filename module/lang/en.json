@@ -1,5 +1,6 @@
 {
   "DND5E_LUMIERE": {
+    "LegacyRequired": "Shadows & Ambience requires Legacy rules and active DAS Legacy Core 0.305.0 or later.",
     "Settings": {
       "contactShadow": {
         "Name": "Contact shadow",
